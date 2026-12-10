@@ -59,9 +59,9 @@ memory-metadata-mcp
 python -m memory_metadata_mcp.server
 ```
 
-A committed `ecosystem.config.js` runs it under PM2 from the
-`/opt/venvs/memory-metadata-mcp` virtualenv (`-m memory_metadata_mcp.server`,
-host/port from the env block).
+A committed `ecosystem.config.js` runs it under PM2 from
+`/opt/venvs/memory-metadata-mcp/current` (`-m memory_metadata_mcp.server`, host/port from
+the env block), with the venv root as its working directory. See [Deploy](#deploy).
 
 ## Installation
 
@@ -96,6 +96,16 @@ existing venv keeps whatever older dependency versions it finds there, if they s
 satisfy the declared ranges. Build at the final path rather than building elsewhere and
 moving it: console-script shebangs embed the venv path. A uv-built venv has no `pip`.
 Stop the service before replacing its venv, and restart it after step 3.
+
+### Deploy
+
+On forge the service deploys with `forge-deploy memory-metadata-mcp`. It builds a release
+from the commit's `uv.lock` the same way as above (non-editable, system interpreter only)
+into `/opt/venvs/memory-metadata-mcp/releases/<sha>`, checks the installed version against
+`pyproject.toml`, points `current` at it and restarts the process. PM2 runs
+`current/bin/python3` and resolves it without following the symlink, so a restart picks up
+whichever release `current` names. A change to `ecosystem.config.js` (exec path, cwd, env)
+needs a delete and start of the process, not a restart: PM2 keeps what it started with.
 
 CI audits the locked set on every push and weekly, but nothing reads a scheduled run's
 result unless you watch it. Audit the deployed venv where it runs as well (for example

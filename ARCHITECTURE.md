@@ -46,6 +46,6 @@ Schema (relevant columns):
 
 ## Deployment
 
-Runs as a PM2 process from `ecosystem.config.js` using the console entry point
-`memory-metadata-mcp` (`memory_metadata_mcp.server:main`) out of the
-`/opt/venvs/memory-metadata-mcp` virtualenv.
+Runs as a PM2 process from `ecosystem.config.js`: `python3 -m memory_metadata_mcp.server`
+out of `/opt/venvs/memory-metadata-mcp/current` (the live release), with the venv root as
+its working directory. See the README's Deploy section.
