@@ -8,13 +8,15 @@ const LOG_FILE = path.join(os.homedir(), "logs", "memory-metadata-mcp.log");
 module.exports = {
   apps: [{
     name: "memory-metadata-mcp",
-    // src/ layout + console entry point. The venv is built fresh from uv.lock, non-editable,
-    // with the interpreter pinned and the checkout verified: README "Installation".
-    // The `-m` form matches the memsearch-mcp sibling; `memory-metadata-mcp` (the
-    // console script) is an equivalent launch once the package is installed.
-    script: "/opt/venvs/memory-metadata-mcp/bin/python3",
+    // src/ layout + console entry point. On forge, forge-deploy builds each release from
+    // uv.lock (non-editable) into /opt/venvs/memory-metadata-mcp/releases/<sha> and points
+    // `current` at it: README "Deploy". PM2 resolves `script` without following the
+    // symlink, so a restart picks up whichever release `current` names.
+    // cwd is the venv root, not the checkout: `-m` puts cwd first on sys.path, and the
+    // checkout is agent-writable.
+    script: "/opt/venvs/memory-metadata-mcp/current/bin/python3",
     args: ["-m", "memory_metadata_mcp.server"],
-    cwd: __dirname,
+    cwd: "/opt/venvs/memory-metadata-mcp",
     interpreter: "none",
 
     restart_delay: 5000,
