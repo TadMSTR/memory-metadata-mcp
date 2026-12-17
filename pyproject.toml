@@ -80,5 +80,8 @@ source = ["memory_metadata_mcp"]
 omit = ["tests/*"]
 
 [tool.coverage.report]
-fail_under = 80
+# Coverage floor. Measured 97.87% on 2026-12-16 (63 tests, Python 3.13,
+# `pytest --cov=memory_metadata_mcp` as ci.yml's test job runs it); the floor is that total
+# rounded down. Raise it when coverage rises. Lower it only with a dated reason in this block.
+fail_under = 97
 show_missing = true

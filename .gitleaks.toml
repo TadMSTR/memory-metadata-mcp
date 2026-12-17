@@ -1,7 +1,13 @@
 title = "memory-metadata-mcp gitleaks config"
 
-[allowlist]
-description = "Test fixtures use fake tokens/paths that match credential patterns"
-paths = [
-    "tests/",
-]
+# LOAD-BEARING. A .gitleaks.toml with no [[rules]] and no [extend] is a complete config
+# with zero rules: every scan that reads it reports "no leaks found". This file was that
+# until 2026-12-16 (an allowlist exempting tests/ and nothing else). Measured with gitleaks
+# 8.30.1: a planted GitHub PAT exits 0 under the old file and 42 with this key.
+[extend]
+useDefault = true
+
+# No allowlist. The full history scans clean on the default rules (8.30.1, 2026-12-16), so
+# nothing needs exempting, in tests/ or anywhere else. A credential-shaped test fixture
+# added later is reported like a real one: exempt it only by its exact value, in the form
+# tests/check_gitleaks_gate.py accepts, and list the value there.
