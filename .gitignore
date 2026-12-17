@@ -23,3 +23,7 @@ core.[0-9]*
 # CI audit exports
 .audit-runtime/
 .audit-dev/
+
+# Key material (repo standard B6)
+*.key
+*.pem
